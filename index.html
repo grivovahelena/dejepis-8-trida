@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Příprava na test – Dějepis 8. třída</title>
+<style>
+  :root {
+    --primary: #5b4fcf;
+    --primary-light: #ede9ff;
+    --secondary: #e07b39;
+    --accent: #2eaf7d;
+    --danger: #e05252;
+    --bg: #f7f6fb;
+    --card: #ffffff;
+    --text: #2d2d3a;
+    --muted: #6b6b80;
+    --border: #ddd8f5;
+    --shadow: 0 2px 12px rgba(91,79,207,.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; }
+
+  /* NAV */
+  nav {
+    background: var(--primary);
+    padding: 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  nav ul { display: flex; list-style: none; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  nav ul li a {
+    display: block; padding: 13px 14px;
+    color: #fff; text-decoration: none; font-size: .85rem; font-weight: 600;
+    transition: background .2s;
+  }
+  nav ul li a:hover { background: rgba(255,255,255,.15); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #5b4fcf 0%, #9b59b6 100%);
+    color: #fff; text-align: center; padding: 48px 20px 40px;
+  }
+  .hero h1 { font-size: 2rem; margin-bottom: 8px; }
+  .hero p { opacity: .9; font-size: 1.05rem; }
+
+  /* SECTIONS */
+  section { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+  .section-title {
+    font-size: 1.5rem; font-weight: 800; color: var(--primary);
+    border-left: 5px solid var(--primary); padding-left: 14px;
+    margin-bottom: 28px;
+  }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 36px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 3px; background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    border-radius: 3px;
+  }
+  .tl-item { position: relative; margin-bottom: 28px; }
+  .tl-dot {
+    position: absolute; left: -32px; top: 4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--primary); border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+  .tl-card {
+    background: var(--card); border-radius: 12px; padding: 16px 20px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .tl-card .year { font-size: .8rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+  .tl-card h3 { font-size: 1.1rem; color: var(--primary); margin: 4px 0 8px; }
+  .tl-card ul { padding-left: 18px; }
+  .tl-card ul li { margin-bottom: 4px; font-size: .95rem; }
+  .tl-card .tag {
+    display: inline-block; background: var(--primary-light); color: var(--primary);
+    border-radius: 20px; padding: 2px 10px; font-size: .78rem; font-weight: 700; margin-right: 4px;
+  }
+  .tl-card .tag.orange { background: #fff3e0; color: var(--secondary); }
+  .tl-card .tag.green { background: #e6f9f2; color: var(--accent); }
+
+  /* FLASH CARDS */
+  .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .fc-wrap { cursor: pointer; height: 160px; position: relative; }
+  .fc-front, .fc-back {
+    position: absolute; inset: 0;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; text-align: center;
+    box-shadow: var(--shadow);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .fc-front {
+    background: var(--primary); color: #fff; font-weight: 700; font-size: 1rem;
+    opacity: 1; transform: scale(1);
+  }
+  .fc-back {
+    background: var(--card); border: 2px solid var(--primary); font-size: .9rem; color: var(--text);
+    opacity: 0; transform: scale(.96);
+  }
+  .fc-wrap.flipped .fc-front { opacity: 0; transform: scale(.96); }
+  .fc-wrap.flipped .fc-back  { opacity: 1; transform: scale(1); }
+  .fc-hint { font-size: .72rem; opacity: .7; position: absolute; bottom: 8px; right: 12px; }
+
+  /* QUIZ */
+  .quiz-q { background: var(--card); border-radius: 14px; padding: 20px 24px; margin-bottom: 18px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .quiz-q p { font-weight: 700; margin-bottom: 12px; }
+  .quiz-q label { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border-radius: 8px; cursor: pointer; margin-bottom: 6px; transition: background .15s; font-size: .95rem; }
+  .quiz-q label:hover { background: var(--primary-light); }
+  .quiz-q input[type=radio] { margin-top: 3px; accent-color: var(--primary); }
+  .quiz-submit {
+    display: block; background: var(--primary); color: #fff;
+    border: none; border-radius: 10px; padding: 13px 36px;
+    font-size: 1rem; font-weight: 700; cursor: pointer; margin: 20px auto 0;
+    transition: background .2s, transform .1s;
+  }
+  .quiz-submit:hover { background: #4a3db5; transform: translateY(-1px); }
+  .quiz-result { background: var(--primary-light); border-radius: 14px; padding: 20px 24px; margin-top: 20px; display: none; }
+  .quiz-result h3 { color: var(--primary); margin-bottom: 14px; font-size: 1.2rem; }
+  .answer-item { padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; font-size: .9rem; }
+  .answer-item.correct { background: #e6f9f2; border: 1px solid var(--accent); }
+  .answer-item.wrong { background: #fdecea; border: 1px solid var(--danger); }
+
+  /* GLOSSARY */
+  .acc-item { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+  .acc-header {
+    background: var(--card); padding: 14px 18px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    font-weight: 700; font-size: .97rem; color: var(--primary);
+    transition: background .15s;
+  }
+  .acc-header:hover { background: var(--primary-light); }
+  .acc-header .arrow { transition: transform .3s; font-size: 1.1rem; }
+  .acc-header.open .arrow { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 14px 18px; background: #fff; font-size: .93rem; border-top: 1px solid var(--border); }
+  .acc-body.open { display: block; }
+  .acc-body strong { color: var(--primary); }
+  .acc-body .example { font-style: italic; color: var(--muted); margin-top: 6px; }
+
+  /* TEST QUESTIONS */
+  .q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:700px){ .q-grid { grid-template-columns: 1fr; } }
+  .q-card {
+    background: var(--card); border-radius: 12px; padding: 16px 18px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .q-card .difficulty { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .q-card .difficulty.easy { color: var(--accent); }
+  .q-card .difficulty.medium { color: var(--secondary); }
+  .q-card .difficulty.hard { color: var(--danger); }
+  .q-card .difficulty.trap { color: #9b59b6; }
+  .q-card .question { font-weight: 600; margin-bottom: 8px; font-size: .93rem; }
+  .q-card .answer {
+    background: var(--primary-light); border-radius: 8px; padding: 8px 12px;
+    font-size: .88rem; color: var(--primary); display: none;
+  }
+  .q-card.revealed .answer { display: block; }
+  .show-btn {
+    background: none; border: 1px solid var(--primary); color: var(--primary);
+    border-radius: 6px; padding: 4px 12px; font-size: .8rem; cursor: pointer;
+    margin-top: 8px; font-weight: 600; transition: background .15s;
+  }
+  .show-btn:hover { background: var(--primary-light); }
+
+  /* CHYTÁKY */
+  .trap-card {
+    background: linear-gradient(135deg, #fff0f0, #fff);
+    border: 1.5px solid #e05252; border-radius: 12px; padding: 16px 18px; margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(224,82,82,.08);
+  }
+  .trap-card .trap-q { font-weight: 700; color: var(--danger); margin-bottom: 6px; }
+  .trap-card .trap-a { font-size: .9rem; }
+
+  /* TAHÁK */
+  .tahak {
+    background: linear-gradient(135deg, #fff9e6, #fffdf5);
+    border: 2.5px dashed var(--secondary); border-radius: 16px; padding: 28px 30px;
+  }
+  .tahak h2 { color: var(--secondary); margin-bottom: 18px; font-size: 1.3rem; }
+  .tahak table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .tahak table th { background: var(--secondary); color: #fff; padding: 8px 12px; text-align: left; }
+  .tahak table td { padding: 7px 12px; border-bottom: 1px solid #f0e0c0; vertical-align: top; }
+  .tahak table tr:nth-child(even) td { background: rgba(224,123,57,.06); }
+
+  /* MINI STORIES */
+  .story { background: var(--card); border-radius: 14px; padding: 22px 26px; margin-bottom: 18px; box-shadow: var(--shadow); border-left: 5px solid var(--primary); }
+  .story h3 { color: var(--primary); margin-bottom: 10px; }
+  .story p { font-size: .95rem; }
+
+  /* UTILITY */
+  .badge { display: inline-block; background: var(--primary); color: #fff; border-radius: 4px; padding: 1px 7px; font-size: .78rem; font-weight: 700; margin-right: 4px; }
+  .nejiste { background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px; padding: 10px 14px; margin: 10px 0; font-size: .88rem; }
+  .nejiste strong { color: #856404; }
+  hr { border: none; border-top: 1.5px solid var(--border); margin: 10px 0; }
+  .tip { background: #e6f9f2; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: .88rem; margin: 10px 0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <ul>
+    <li><a href="#timeline">📅 Timeline</a></li>
+    <li><a href="#miniprihody">📖 Mini-příběhy</a></li>
+    <li><a href="#flashcards">🃏 Flashcards</a></li>
+    <li><a href="#kviz">🧠 Kvíz</a></li>
+    <li><a href="#slovnicek">📖 Slovníček</a></li>
+    <li><a href="#otazky">❓ Testové otázky</a></li>
+    <li><a href="#chytaky">⚠️ Chytáky</a></li>
+    <li><a href="#tahak">📝 Tahák</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>📚 Příprava na test – Dějepis 8. třída</h1>
+  <p>Marie Terezie · Josef II. · František Josef I. · Osvícenství · Revoluce 1848 · Národ a nacionalismus</p>
+  <p style="margin-top:6px;font-size:.95rem;opacity:.85">Mgr. Helena Gřivová</p>
+  <p style="margin-top:8px;font-size:.85rem;opacity:.7">Klikej, procvičuj, učíš se. Zvládneš to! 💪</p>
+</div>
+
+<!-- ═══════════════════ TIMELINE ═══════════════════ -->
+<section id="timeline">
+  <h2 class="section-title">📅 Chronologická osa</h2>
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:#9b59b6"></div>
+      <div class="tl-card">
+        <div class="year">17.–18. století</div>
+        <h3>🔭 Osvícenství</h3>
+        <ul>
+          <li>Myšlenkové hnutí hlásající: člověk se má řídit <strong>rozumem, ne slepou vírou</strong></li>
+          <li>Odmítnutí absolutní moci panovníka a církve jako jediné autority</li>
+          <li>Klíčové ideje: <strong>svoboda, rovnost, dělba moci, přirozená práva</strong></li>
+          <li><strong>Montesquieu</strong> – dělba moci na zákonodárnou, výkonnou a soudní</li>
+          <li><strong>Rousseau</strong> – přirozená vs. mravní (politická) nerovnost</li>
+          <li><strong>Holbach</strong> – náboženství je postaveno na nevědomosti a strachu</li>
+          <li><strong>Galileo Galilei</strong> – tvrdil, že Země se točí kolem Slunce; církev ho za to odsoudila (případ ukazuje konflikt vědy a víry)</li>
+          <li>Výsledek: inspirace pro Velkou francouzskou revoluci (1789) a americkou Deklaraci nezávislosti (1776)</li>
+        </ul>
+        <div style="margin-top:10px">
+          <span class="tag">Rozum nad vírou</span>
+          <span class="tag">Dělba moci</span>
+          <span class="tag orange">Přirozená práva</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="year">1776</div>
+        <h3>🗽 Deklarace nezávislosti USA</h3>
+        <ul>
+          <li>Všichni lidé jsou stvořeni <strong>sobě rovni</strong> a mají nezadatelná práva: <strong>život, svoboda, sledování osobního štěstí</strong></li>
+          <li>Pokud vláda tato práva porušuje, lid má právo ji <strong>změnit nebo zrušit</strong></li>
+          <li>Inspirace osvícenstvím – přímá vazba na Locka a Rousseaua</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-card">
+        <div class="year">1740–1780</div>
+        <h3>👑 Marie Terezie – osvícenský absolutismus</h3>
+        <ul>
+          <li>Jediná žena na českém trůně; hned po nástupu <strong>válka o rakouské dědictví → ztratila Slezsko</strong></li>
+          <li><strong>Osvícenský absolutismus</strong>: vládla pevnou rukou, ale modernizovala stát pomocí reforem</li>
+          <li>📌 <strong>Reformy:</strong></li>
+          <li>→ <strong>Všeobecná vzdělávací povinnost (1774)</strong> – základ gramotnosti obyvatelstva</li>
+          <li>→ <strong>Robotní patent</strong> – omezení roboty na max. <strong>3 dny v týdnu</strong> (po velkém selském povstání)</li>
+          <li>→ Sčítání lidu a očíslování domů – stát získal přehled o daních a vojácích</li>
+          <li>→ Jednotná měna a míry – zavedení tolarů, zlatých a prvních papírových peněz (<strong>bankocetle</strong>)</li>
+        </ul>
+        <div style="margin-top:10px">
+          <span class="tag">1774: povinná škola</span>
+          <span class="tag orange">Robotní patent</span>
+          <span class="tag green">Bankocetle</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--secondary)"></div>
+      <div class="tl-card">
+        <div class="year">1780–1790</div>
+        <h3>⚡ Josef II. – „selský císař"</h3>
+        <ul>
+          <li>Syn Marie Terezie, mnohem radikálnější. Za 10 let vydal přes 6 000 nových zákonů!</li>
+          <li>📌 <strong>Dva nejzásadnější patenty (oba 1781):</strong></li>
+          <li>→ <strong>Toleranční patent</strong> – konec náboženského útlaku; lidé mohli legálně vyznávat protestantství, pravoslaví i judaismus</li>
+          <li>→ <strong>Patent o zrušení nevolnictví</strong> – poddaní se mohli bez souhlasu pána stěhovat, ženit, studovat (zůstala jen robota, ta zanikla až 1848)</li>
+          <li>Rušil kláštery, které se nevěnovaly charitě nebo školství</li>
+          <li>Zavedl <strong>němčinu jako úřední jazyk</strong> – paradoxně tím nastartoval české národní obrození!</li>
+          <li>Oženil se s Isabelou Parmskou; měl 2 manželky, obě zemřely na neštovice</li>
+          <li>Nástupce: Leopold II.</li>
+        </ul>
+        <div class="nejiste"><strong>⚠️ NEJISTÉ z fotky:</strong> Poznámka o „ruském carovi" u Josefa II. – možné interpretace: (a) carský dvůr ho podporoval diplomaticky, (b) šlo o konflikty s Ruskem v zahraniční politice. <em>Ověř si to u vyučující.</em></div>
+        <div style="margin-top:10px">
+          <span class="tag">Toleranční patent 1781</span>
+          <span class="tag orange">Zrušení nevolnictví 1781</span>
+          <span class="tag green">Němčina = úřední jazyk</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent)"></div>
+      <div class="tl-card">
+        <div class="year">1848 – „Jaro národů"</div>
+        <h3>🔥 Revoluce 1848 v našich zemích</h3>
+        <ul>
+          <li><strong>11. března 1848</strong> – shromáždění v pražských Svatováclavských lázních; sestavena petice císaři</li>
+          <li>📌 Hlavní požadavky petice: (a) administrativní spojení Čech, Moravy a Slezska; (b) zrovnoprávnění češtiny s němčinou; (c) zrušení poddanství a roboty; (d) občanské svobody</li>
+          <li><strong>Červen 1848 – Slovanský sjezd</strong> v Praze; hlavní idea: <strong>austroslavismus</strong> (Palacký) – ne zánik Rakouska, ale přeměna na federaci</li>
+          <li><strong>Svatodušní bouře</strong> – studenti vs. císařské vojsko generála Windischgrätze; barikády v Praze → vojsko vyhrálo</li>
+          <li><strong>Podzim 1848 – Kroměřížský sněm</strong>: poslanci uprchli do Kroměříže (Olomoucký arcibiskup nabídl letní zámek); vznikl moderní návrh ústavy (rovnoprávnost národů, náboženská svoboda, zrušení šlechtických titulů)</li>
+          <li>Mladý <strong>František Josef I. (18 let!)</strong> sněm rozpustil a vydal svou vlastní „oktrojovanou" ústavu = vnucenou shora</li>
+          <li>📌 <strong>Jediný skutečný výsledek</strong>: <strong>definitivní zrušení poddanství a roboty!</strong></li>
+          <li><strong>Morava vs. Čechy</strong>: Moravané se cítili především jako loajální občané své země; Praha pro ně nebyla centrem; raději jednali přímo s Vídní</li>
+        </ul>
+        <div style="margin-top:10px">
+          <span class="tag">11. 3. 1848: petice</span>
+          <span class="tag orange">Austroslavismus</span>
+          <span class="tag green">Zrušení roboty!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:#c0392b"></div>
+      <div class="tl-card">
+        <div class="year">1848–1916</div>
+        <h3>🏰 František Josef I.</h3>
+        <ul>
+          <li>Symbol starého Rakouska; vládl neuvěřitelných <strong>68 let</strong></li>
+          <li>Pracoval ~60 hodin týdně, prý mluvil 7 jazyky</li>
+          <li><strong>Bachův absolutismus (50. léta 19. stol.)</strong> – útlak po revoluci 1848</li>
+          <li>Přežil atentát (po něm se vzdal absolutistické vlády) → stal se <strong>konstituční monarchou</strong></li>
+          <li>Po roce 1859 (vojenské porážky) přestal být absolutistou; rozdělil říši</li>
+          <li><strong>Rakousko-uherské vyrovnání (1867)</strong> – říše rozdělena na Předlitavsko a Zalitavsko; Češi zklamáni, že nedošlo i na ně</li>
+          <li><strong>Modernizace</strong>: průmysl, železnice, Národní divadlo</li>
+          <li>Manželka <strong>Sisi</strong> (zavražděna 1898); syn Rudolf (tragická smrt); nástupce František Ferdinand d'Este (zabit v Sarajevu 1914)</li>
+          <li><strong>1914</strong> – podepsal manifest „Mým národům" = vyhlášení války Srbsku → 1. světová válka</li>
+          <li>Zemřel <strong>1916</strong> uprostřed války (zápal plic); se smrtí Habsburků skončila monarchie</li>
+        </ul>
+        <div style="margin-top:10px">
+          <span class="tag">1867: vyrovnání</span>
+          <span class="tag orange">Konstituční monarcha</span>
+          <span class="tag" style="background:#fdecea;color:#c0392b">1914: válka Srbsku</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent)"></div>
+      <div class="tl-card">
+        <div class="year">18.–19. století</div>
+        <h3>🌱 Národ a nacionalismus – vznik moderních národů</h3>
+        <ul>
+          <li><strong>Národ</strong> = skupina lidí, která je spojena <strong>vědomím identity</strong> (společný jazyk, kultura, záliby, vědomí identity – ne rasa, sexuální orientace, ani nutně náboženství)</li>
+          <li>Moderní národy začaly vznikat v <strong>18. a 19. století</strong> (ne dávnověku!)</li>
+          <li><strong>Sociální konstrukt</strong>: národ není daný přírodou, ale lidé si ho „vymysleli" – závisí na tom, zda v něj věříme (jako peníze)</li>
+          <li>Klíčová role: rozvoj tisku, novin a gramotnosti → šíření národní identity</li>
+          <li><strong>Národní obrození</strong>: spojeno s požadavkem politické samostatnosti</li>
+          <li><strong>Zemský patriotismus na Moravě</strong>: Moravané (i Němci) se cítili Moravany, ne Čechy – zemský, ne národnostní pocit sounáležitosti</li>
+        </ul>
+        <div style="margin-top:10px">
+          <span class="tag">Jazyk + kultura = identita</span>
+          <span class="tag orange">Sociální konstrukt</span>
+          <span class="tag green">Zemský patriotismus</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ MINI PŘÍBĚHY ═══════════════════ -->
+<section id="miniprihody">
+  <h2 class="section-title">📖 Mini-příběhy pro zapamatování</h2>
+
+  <div class="story">
+    <h3>👑 Proč reformy Marie Terezie změnily stát?</h3>
+    <p>Představ si, že nastoupíš na trůn a hned musíš bojovat – Marie Terezie to zažila. Jenže ona nevzdala. Pochopila, že stát potřebuje <strong>vzdělaný a spočtený lid</strong>. Zavede povinnou školní docházku – poprvé v historii musí děti do školy! Přikáže sečíst lidi i domy (aby věděla, kolik vojáků a daní může vybrat), a sedlákům uloží robotu jen 3 dny týdně – ne víc. Přidá bankovky, aby se dalo snáze obchodovat. Výsledek? Ze zaostalé monarchie se stává fungující moderní stát, schopný se bránit i rozvíjet. Vše to udělala bez revoluce – pevnou rukou, ale s rozumem. Tomu se říká <strong>osvícenský absolutismus</strong>.</p>
+  </div>
+
+  <div class="story">
+    <h3>⚡ Proč Josef II. narážel – a co bylo nejzásadnější?</h3>
+    <p>Josef II. byl jako starší sourozenec, který chce všechno rychle předělat – ale ostatní mu nestíhají. Za pouhých 10 let vydal tisíce zákonů. Nechal zavřít kláštery, co nic nedělaly pro chudé. Dovolil protestantům a Židům veřejně vyznávat víru (<strong>toleranční patent, 1781</strong>). A hlavně: <strong>zrušil nevolnictví</strong> – sedláci se konečně mohli stěhovat, studovat, ženit bez dovolení pána. To byl převrat! Jenže šlechta se vzbouřila, prostý lid nechápal, kněží reptali. Navíc Josef zavedl němčinu jako úřední jazyk – a tím paradoxně probudil Čechy: „Počkat, my přece jsme Češi, ne Němci!" Národní obrození bylo na světě.</p>
+  </div>
+
+  <div class="story">
+    <h3>🔥 Co se v roce 1848 chtělo – a co skutečně vyšlo?</h3>
+    <p>Rok 1848 byl jako exploze. Půl Evropy bojovalo za svobodu. V Praze v březnu sepisují lidé petici: chceme spojit Čechy, Moravu a Slezsko; chceme češtinu na úřadech; chceme konec roboty; chceme svobodu tisku. V červnu přijedou do Prahy Slované ze všech koutů monarchie (Slovanský sjezd) a František Palacký říká: neruš Rakousko, ale přeměň ho na federaci! Pak přijde generál Windischgrätz s vojáky, potlačí pražské barikády a poslanci musí utéct až do Kroměříže. Tam napíší nádhernou ústavu – ale mladičký František Josef I. ji nepotřebuje, sněm prostě rozpustí. <strong>Z celé revoluce zbyde jedno: robota je navždy zrušena. To se nedalo vzít zpět.</strong></p>
+  </div>
+
+  <div class="story">
+    <h3>🌱 Jak se rodí národ – a proč je to sociální konstrukt?</h3>
+    <p>Zkus si představit: v roce 1700 žije sedlák na Valašsku. Nemluví o sobě jako o Češi nebo Moravanovi – říká si prostě „jsem z Vsetínska." Ale pak začnou vycházet noviny v češtině. Pak přijdou národní buditelé a říkají: „Máme společný jazyk, kulturu, dějiny – jsme jeden národ!" A lidé tomu začnou věřit. <strong>Jakmile v to věří dost lidí, národ existuje – jako peníze, které mají hodnotu jen proto, že v ni všichni věříme.</strong> Na Moravě to bylo složitější: místní se cítili Moravany, ne Čechy. A mnoho venkovanů mluvilo dialektem blízkým slovenštině. Česká národní identita se prosadila pomalu – a ne bez sporů.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ FLASHCARDS ═══════════════════ -->
+<section id="flashcards">
+  <h2 class="section-title">🃏 Flashcards – klikni pro otočení</h2>
+  <div class="flashcard-grid" id="fc-container">
+  </div>
+</section>
+
+<!-- ═══════════════════ KVÍZ ═══════════════════ -->
+<section id="kviz">
+  <h2 class="section-title">🧠 Kvíz – otestuj se!</h2>
+  <form id="quiz-form">
+
+    <div class="quiz-q" id="q1">
+      <p>1. Jaký patent vydal Josef II. v roce 1781, díky němuž mohli lidé veřejně vyznávat jiné víry než katolickou?</p>
+      <label><input type="radio" name="q1" value="a"> A) Patent o zrušení nevolnictví</label>
+      <label><input type="radio" name="q1" value="b"> B) Toleranční patent</label>
+      <label><input type="radio" name="q1" value="c"> C) Robotní patent</label>
+    </div>
+
+    <div class="quiz-q" id="q2">
+      <p>2. Které území ztratila Marie Terezie po válce o rakouské dědictví?</p>
+      <label><input type="radio" name="q2" value="a"> A) Uhry</label>
+      <label><input type="radio" name="q2" value="b"> B) Moravu</label>
+      <label><input type="radio" name="q2" value="c"> C) Slezsko</label>
+    </div>
+
+    <div class="quiz-q" id="q3">
+      <p>3. Co je „osvícenský absolutismus"?</p>
+      <label><input type="radio" name="q3" value="a"> A) Vládnutí bez parlamentu a bez reforem</label>
+      <label><input type="radio" name="q3" value="b"> B) Silná panovnická moc, která ale modernizuje stát pomocí osvícenských reforem</label>
+      <label><input type="radio" name="q3" value="c"> C) Systém, kde vládne osvícenský filosof místo krále</label>
+    </div>
+
+    <div class="quiz-q" id="q4">
+      <p>4. Co znamená „austroslavismus" (idea Františka Palackého)?</p>
+      <label><input type="radio" name="q4" value="a"> A) Spojení všech Slovanů do nového státu bez Habsburků</label>
+      <label><input type="radio" name="q4" value="b"> B) Přeměna Rakouska na federaci – Slované by v ní měli rovnoprávné postavení</label>
+      <label><input type="radio" name="q4" value="c"> C) Zánik Rakouska a vznik samostatných slovanských států</label>
+    </div>
+
+    <div class="quiz-q" id="q5">
+      <p>5. Kdy bylo v habsburské monarchii definitivně zrušeno poddanství a robota?</p>
+      <label><input type="radio" name="q5" value="a"> A) 1781 – Josef II.</label>
+      <label><input type="radio" name="q5" value="b"> B) 1848 – revoluce</label>
+      <label><input type="radio" name="q5" value="c"> C) 1867 – Rakousko-uherské vyrovnání</label>
+    </div>
+
+    <div class="quiz-q" id="q6">
+      <p>6. Co rozdělilo v roce 1867 habsburskou monarchii na dvě části?</p>
+      <label><input type="radio" name="q6" value="a"> A) Bachův absolutismus</label>
+      <label><input type="radio" name="q6" value="b"> B) Revoluce 1848</label>
+      <label><input type="radio" name="q6" value="c"> C) Rakousko-uherské vyrovnání</label>
+    </div>
+
+    <div class="quiz-q" id="q7">
+      <p>7. Jak Montesquieu navrhoval rozdělit státní moc?</p>
+      <label><input type="radio" name="q7" value="a"> A) Na moc světskou a církevní</label>
+      <label><input type="radio" name="q7" value="b"> B) Na zákonodárnou, výkonnou a soudní</label>
+      <label><input type="radio" name="q7" value="c"> C) Na moc panovníka, šlechty a lidu</label>
+    </div>
+
+    <div class="quiz-q" id="q8">
+      <p>8. Kde se v roce 1848 konaly tzv. „svatodušní bouře"?</p>
+      <label><input type="radio" name="q8" value="a"> A) V Brně</label>
+      <label><input type="radio" name="q8" value="b"> B) V Kroměříži</label>
+      <label><input type="radio" name="q8" value="c"> C) V Praze</label>
+    </div>
+
+    <div class="quiz-q" id="q9">
+      <p>9. Co je „sociální konstrukt" v kontextu národa?</p>
+      <label><input type="radio" name="q9" value="a"> A) Národ je daný biologicky – lidem od přírody</label>
+      <label><input type="radio" name="q9" value="b"> B) Národ je výsledkem dohody a víry lidí – existuje, protože v něj věříme</label>
+      <label><input type="radio" name="q9" value="c"> C) Národ vznikl tak, že stát určil jeho hranice zákonem</label>
+    </div>
+
+    <div class="quiz-q" id="q10">
+      <p>10. Jaký zákon zavedla Marie Terezie v roce 1774, který změnil vzdělání v monarchii?</p>
+      <label><input type="radio" name="q10" value="a"> A) Toleranční patent</label>
+      <label><input type="radio" name="q10" value="b"> B) Robotní patent</label>
+      <label><input type="radio" name="q10" value="c"> C) Všeobecnou vzdělávací povinnost</label>
+    </div>
+
+    <button type="submit" class="quiz-submit">✅ Vyhodnotit kvíz</button>
+  </form>
+
+  <div class="quiz-result" id="quiz-result">
+    <h3 id="quiz-score"></h3>
+    <div id="quiz-feedback"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SLOVNÍČEK ═══════════════════ -->
+<section id="slovnicek">
+  <h2 class="section-title">📖 Slovníček pojmů (klikni pro rozbalení)</h2>
+  <div id="glossary">
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Absolutismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Způsob vlády, kdy má panovník neomezenou moc – bez parlamentu, bez ústavy.<br><div class="example">💡 Příklad: Ludvík XIV. ve Francii: "Stát jsem já."</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Osvícenský absolutismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Kombinace silné panovnické moci s osvícenskými reformami. Panovník vládne pevně, ale modernizuje stát pro dobro lidu.<br><div class="example">💡 Příklad: Marie Terezie a Josef II. v habsburské monarchii.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Patent <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Písemný výnos (příkaz) panovníka, který má platnost zákona.<br><div class="example">💡 Příklad: Toleranční patent Josefa II. (1781) = zákon o náboženské toleranci.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Nevolnictví <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Stav, kdy poddaný patří k půdě pána a nemůže se bez dovolení stěhovat, ženit ani studovat.<br><div class="example">💡 Zrušeno Josefem II. v roce 1781 (ale robota trvala do 1848!).</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Robota <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Povinná bezplatná práce poddaných na půdě šlechtice. Existovala vedle nevolnictví.<br><div class="example">💡 Marie Terezie ji omezila na 3 dny/týden; úplně zrušena 1848.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Poddanství <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Závislost rolníků na šlechtici – museli platit dávky, pracovat zdarma, prosit o dovolení. Zahrnuje nevolnictví i robotu.<br><div class="example">💡 Definitivně zrušeno 1848 revolucí.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Občanské svobody <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Základní práva každého člověka: svoboda tisku, slova, shromažďování, vyznání.<br><div class="example">💡 Jedním z požadavků petice z března 1848 v Praze.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Konstituční monarchie <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Monarchie omezená ústavou a parlamentem – panovník nemůže vládnout sám bez omezení.<br><div class="example">💡 František Josef I. se stal konstituční monarchou po roce 1848.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Nacionalismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Politické a kulturní hnutí, které staví na prvním místě zájem svého národa a jeho právo na sebeurčení.<br><div class="example">💡 Národní obrození v 19. stol. bylo projevem českého nacionalismu.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Národní identita <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Pocit sounáležitosti s určitým národem – sdílení jazyka, kultury, dějin, hodnot.<br><div class="example">💡 Čech se cítí Čechem proto, že hovoří česky a sdílí českou kulturu.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Sociální konstrukt <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Jev, který neexistuje v přírodě, ale lidé si ho vymysleli a věří v něj – díky tomu funguje (jako peníze nebo národ).<br><div class="example">💡 Národ: existuje, protože v něj věříme a chováme se podle toho.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Zemský patriotismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Loajalita k zemi (např. Moravě), ne k národu. Moravan (ať Čech nebo Němec) byl především Moravan.<br><div class="example">💡 Na Moravě v 1. pol. 19. stol. bylo běžné cítit se Moravanem více než Čechem.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Austroslavismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Politická idea Palackého: nezrušit Rakousko, ale přeměnit ho na federaci, kde mají slovanské národy rovnoprávné postavení.<br><div class="example">💡 Palacký propagoval austroslavismus na Slovanském sjezdu 1848 v Praze.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Dělba moci <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Princip (Montesquieu), že státní moc má být rozdělena na 3 nezávislé složky: zákonodárnou, výkonnou a soudní.<br><div class="example">💡 Zákonodárná = parlament; výkonná = vláda; soudní = soudy.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Přirozená práva <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Práva, která má každý člověk od přírody a nelze mu je vzít (život, svoboda, štěstí). Základ Deklarace nezávislosti USA.<br><div class="example">💡 "Všichni lidé jsou stvořeni sobě rovni." – Deklarace nezávislosti, 1776.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Bankocetle <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> První papírové peníze v habsburské monarchii, zavedené za Marie Terezie.<br><div class="example">💡 Zavedení peněz na papíře usnadnilo obchod a správu financí.</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Oktrojovaná ústava <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Ústava vnucená shora – panovník ji vydal sám bez souhlasu parlamentu.<br><div class="example">💡 František Josef I. po rozpuštění Kroměřížského sněmu vydal oktrojovanou ústavu (1849).</div></div>
+    </div>
+
+    <div class="acc-item">
+      <div class="acc-header" onclick="toggleAcc(this)">Bachův absolutismus <span class="arrow">▼</span></div>
+      <div class="acc-body"><strong>Definice:</strong> Období politického útlaku v 50. letech 19. stol., pojmenované po ministru Bachovi. Žádná politická svoboda.<br><div class="example">💡 Nastoleno po potlačení revoluce 1848, trvalo do konce 50. let.</div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ TESTOVÉ OTÁZKY ═══════════════════ -->
+<section id="otazky">
+  <h2 class="section-title">❓ Testové otázky</h2>
+  <p style="margin-bottom:20px;color:var(--muted);font-size:.9rem">Klikni "Ukázat odpověď" – nejprve si zkus odpovědět sám/sama!</p>
+  <div class="q-grid" id="questions-grid">
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">1. Kdy nastoupila Marie Terezie na trůn?</div><div class="answer">V roce 1740 (vládla do 1780).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">2. Jak se jmenoval syn Marie Terezie, přezdívaný "selský císař"?</div><div class="answer">Josef II. (vládl 1780–1790).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">3. Kdy proběhlo "jaro národů" v Čechách?</div><div class="answer">V roce 1848 – 11. března 1848 petice v Praze.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">4. Kdo byl generál, který v červnu 1848 potlačil povstání v Praze?</div><div class="answer">Generál Alfred Windischgrätz.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">5. Jaké tři složky moci navrhoval Montesquieu?</div><div class="answer">Zákonodárnou (parlament), výkonnou (vláda) a soudní (soudy).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">6. Které území ztratila Marie Terezie po válce o rakouské dědictví?</div><div class="answer">Slezsko (ve prospěch Pruska).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">7. Jak dlouho vládl František Josef I.?</div><div class="answer">68 let (1848–1916) – nejdelší vláda v habsburské dynastii.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty easy">⭐ Základní</div><div class="question">8. Co jsou přirozená práva dle Deklarace nezávislosti USA?</div><div class="answer">Život, svoboda a sledování osobního štěstí.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">9. Jaký byl paradoxní důsledek Josefova zavedení němčiny jako úředního jazyka?</div><div class="answer">Nastartoval české národní obrození – Češi se začali vymezovat a hájit svůj jazyk.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">10. Co bylo v roce 1781 zrušeno a co ještě nikoliv?</div><div class="answer">Zrušeno nevolnictví (osobní svoboda). Robota – povinná práce pro pána – trvala až do roku 1848!</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">11. Proč Moravané v roce 1848 odmítli spojení s Čechami do jednoho celku?</div><div class="answer">Zemský patriotismus: cítili se Moravany, báli se dominance Prahy a radikálního pražského povstání, radši jednali s Vídní.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">12. Co je Kroměřížský sněm a proč byl důležitý?</div><div class="answer">Sněm poslanců, kteří uprchli z Vídně do Kroměříže (1848–49) a napsali moderní ústavu s rovnoprávností národů. František Josef ji odmítl.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">13. Jaký byl jediný trvalý výsledek revoluce 1848 v habsburské monarchii?</div><div class="answer">Definitivní zrušení poddanství a roboty – to se nepodařilo vzít zpět.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">14. Co je Bachův absolutismus?</div><div class="answer">Období politického útlaku po potlačení revoluce 1848, pojmenované po ministru Alexandru Bachovi. 50. léta 19. stol.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">15. Co je Deklarace nezávislosti USA a jak souvisí s osvícenstvím?</div><div class="answer">Dokument z roku 1776, který prohlašuje přirozená práva lidí (život, svoboda, štěstí). Je přímou aplikací osvícenských idejí (Locke, Rousseau).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">16. Jaké dva druhy nerovnosti rozlišoval Rousseau?</div><div class="answer">Přirozenou (tělesnou – věk, zdraví, síla – danou přírodou) a mravní/politickou (bohatství, moc – tato je škodlivá, protože je dohodou lidí).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">17. Co říkal Holbach o původu náboženství?</div><div class="answer">Náboženství stojí na nevědomosti a strachu. První zákonodárci ho používali k ovládání národů.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty medium">⭐⭐ Střední</div><div class="question">18. Proč byl rok 1867 důležitý pro Češy – a proč zklamáním?</div><div class="answer">Vznikla dvojmonarchie Rakousko-Uhersko. Uhři dostali vlastní parlament a vládu. Češi chtěli stejné postavení, ale nezískali ho.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">19. Vysvětli pojmem "sociální konstrukt" vznik národa.</div><div class="answer">Národ neexistuje v přírodě – je to dohoda: lidé si řeknou "jsme jeden národ" a začnou se tak chovat. Jako peníze: mají hodnotu, protože všichni věří, že ji mají. Přestane-li víra, přestane národ.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">20. Srovnej přístup Čech a Moravy k revoluci 1848 a vysvětli rozdíly.</div><div class="answer">Čechy: radikální; chtěly spojení s Moravou a Slezskem, odmítaly Vídeň. Morava: zemský patriotismus; báli se dominance Prahy; Moravští liberálové věřili, že práv dosáhnou dohodou s Vídní, ne ozbrojeným odporem.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">21. Jak přispěl rozvoj tisku a gramotnosti ke vzniku moderních národů?</div><div class="answer">Noviny šířily společný jazyk, ideje a kulturu napříč územím. Gramotnost umožnila lidem číst a zapojit se do veřejné debaty. Sdílená komunita čtenářů = základ národní identity.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">22. Proč byl Josef II. prezdíván "selský císař" a v čem narážel?</div><div class="answer">Blízký prostému lidu – zrušil nevolnictví, omezil moc šlechty a církve. Narážel proto, že jeho reformy byly příliš rychlé: šlechta se vzbouřila, církev protestovala (zavírání klášterů), prostý lid nechápal (němčina jako úřední jazyk). Mnoho reforem bylo po jeho smrti odvoláno.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">23. Co je austroslavismus a proč Palacký odmítl pozvání do Frankfurtu (1848)?</div><div class="answer">Palacký odmítl, protože frankfurtský sněm směřoval ke sjednocení Německa – Češi by byli pohlteni. Raději prosazoval austroslavismus: silné Rakousko jako federace slovanských národů, které by chránilo Čechy před Pruskem i Ruskem.</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+    <div class="q-card"><div class="difficulty hard">⭐⭐⭐ Těžší</div><div class="question">24. Porovnej: co je osvícenský absolutismus vs. konstituční monarchie?</div><div class="answer">Osvícenský absolutismus: panovník vládne sám, ale modernizuje stát (Marie Terezie, Josef II.). Konstituční monarchie: panovník je omezen ústavou a parlamentem – nemůže rozhodovat sám (František Josef I. po roce 1848).</div><button class="show-btn" onclick="revealQ(this)">Ukázat odpověď</button></div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ CHYTÁKY ═══════════════════ -->
+<section id="chytaky">
+  <h2 class="section-title">⚠️ Chytáky – typické záměny na testu</h2>
+  <div id="traps-container">
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Zrušení nevolnictví (1781) vs. zrušení roboty (1848)</div><div class="trap-a">Josef II. v roce 1781 zrušil NEVOLNICTVÍ – sedláci se mohli stěhovat, ženit, studovat bez souhlasu pána. Ale ROBOTA (povinná práce na poli šlechtice) pokračovala ještě 67 let! Zrušena byla až revolucí 1848.</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Toleranční patent vs. Patent o zrušení nevolnictví</div><div class="trap-a">Oba jsou z roku 1781, oba vydal Josef II. Toleranční patent = náboženská svoboda. Patent o zrušení nevolnictví = osobní svoboda pohybu a rozhodování. Dva různé dokumenty!</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Co přinesla revoluce 1848 – co vyšlo a co ne?</div><div class="trap-a">NEVYŠLO: spojení Čech, Moravy a Slezska; zrovnoprávnění češtiny; konstituční ústava (Kroměříž). VYŠLO: zrušení poddanství a roboty – to bylo trvalé. Nezaměňuj požadavky s výsledky!</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Kdo zavedl povinnou školní docházku?</div><div class="trap-a">Marie Terezie v roce 1774 – NE Josef II. Josef II. zavedl jiné reformy (toleranční patent, zrušení nevolnictví). Pamatuj: 1774 = MT, 1781 = JII.</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Vyrovnání 1867 – kdo na něj doplatil?</div><div class="trap-a">Česky mluvící obyvatelé Předlitavska – Češi! Uhři dostali vlastní parlament a vládu (Zalitavsko). Češi žádali stejné právo, ale nedostali. Zklamání bylo obrovské.</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Kdo byl Windischgrätz?</div><div class="trap-a">Generál, který v červnu 1848 potlačil pražské povstání (svatodušní bouře). NENÍ to politik ani ministr – je to vojenský velitel.</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Národ jako biologický vs. sociální jev</div><div class="trap-a">Národ NENÍ biologická/rasová kategorie. Národ je SOCIÁLNÍ KONSTRUKT – vzniká, když se lidé rozhodnou sdílet identitu (jazyk, kultura, dějiny). Rasa nebo původ k definici národa nepatří!</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Osvícenský absolutismus vs. absolutismus</div><div class="trap-a">Absolutismus = neomezená moc bez reforem pro lid. Osvícenský absolutismus = neomezená moc + reformy ve prospěch lidu. Marie Terezie a Josef II. byli osvícenští absolutisté – NE jen absolutisté.</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: Austroslavismus vs. panslavismus</div><div class="trap-a">Austroslavismus (Palacký) = slovanské národy zůstanou v Rakousku, ale dostanou rovnoprávné postavení ve federaci. Panslavismus = sjednocení všech Slovanů pod ruskou patronací. Palacký byl AUSTROslavista – Ruska se bál!</div></div>
+
+    <div class="trap-card"><div class="trap-q">⚠️ Záměna: František Josef I. a Bachův absolutismus</div><div class="trap-a">Bachův absolutismus (50. léta) se NENAZVAL tak proto, že ho zavedl František Josef I. – název pochází od ministra Bacha, který ho prováděl. František Josef I. ho pouze schválil jako způsob, jak vrátit absolutní moc po revoluci 1848.</div></div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════ TAHÁK ═══════════════════ -->
+<section id="tahak">
+  <h2 class="section-title">📝 Tahák na test</h2>
+  <div class="tahak">
+    <h2>⚡ Nejdůležitější data a pojmy</h2>
+    <table>
+      <tr><th>Datum / Pojem</th><th>Co si pamatovat</th></tr>
+      <tr><td><strong>1740–1780</strong></td><td>Marie Terezie – osvícenský absolutismus, ztratila Slezsko</td></tr>
+      <tr><td><strong>1774</strong></td><td>Povinná školní docházka (Marie Terezie)</td></tr>
+      <tr><td><strong>1780–1790</strong></td><td>Josef II. – „selský císař", radikálnější než matka</td></tr>
+      <tr><td><strong>1781</strong></td><td>2 patenty Josefa II.: (1) toleranční patent, (2) zrušení nevolnictví</td></tr>
+      <tr><td><strong>1781</strong></td><td>Zrušení nevolnictví ≠ zrušení roboty! Robota trvala do 1848</td></tr>
+      <tr><td><strong>11. 3. 1848</strong></td><td>Petice v Praze – začátek revoluce v našich zemích</td></tr>
+      <tr><td><strong>Červen 1848</strong></td><td>Slovanský sjezd (austroslavismus, Palacký) + svatodušní bouře (Windischgrätz)</td></tr>
+      <tr><td><strong>1848</strong></td><td>Kroměřížský sněm – moderní ústava → František Josef ji odmítl (oktrojovaná ústava)</td></tr>
+      <tr><td><strong>1848</strong></td><td>JEDINÝ trvalý výsledek revoluce: zrušení poddanství a roboty</td></tr>
+      <tr><td><strong>1848–1916</strong></td><td>František Josef I. – 68 let vlády, Bachův absolutismus, 1867 vyrovnání</td></tr>
+      <tr><td><strong>1867</strong></td><td>Rakousko-uherské vyrovnání: Předlitavsko + Zalitavsko</td></tr>
+      <tr><td><strong>Montesquieu</strong></td><td>Dělba moci: zákonodárná (parlament) / výkonná (vláda, prezident) / soudní (soudy)</td></tr>
+      <tr><td><strong>Rousseau</strong></td><td>Přirozená (tělesná) nerovnost vs. mravní (politická) nerovnost</td></tr>
+      <tr><td><strong>Národ</strong></td><td>Jazyk + kultura + vědomí identity = sociální konstrukt (ne rasový pojem!)</td></tr>
+      <tr><td><strong>Austroslavismus</strong></td><td>Palacký: ne zánik Rakouska, ale federace s rovnoprávnými národy</td></tr>
+    </table>
+    <div class="tip" style="margin-top:16px">💡 <strong>Zlaté pravidlo:</strong> Josef II. zrušil nevolnictví (1781), ale robota trvala ještě 67 let – do revoluce 1848!</div>
+  </div>
+</section>
+
+<div style="text-align:center;padding:30px;color:var(--muted);font-size:.85rem">
+  Studijní web pro přípravu na test z dějepisu 8. třídy · Vše vychází z učiva a pracovních listů 📚
+</div>
+
+<script>
+// ─── FLASHCARDS ───
+function flipCard(el) { el.classList.toggle('flipped'); }
+
+var fcData = [
+  ['Co je osvicensky absolutismus?','Silna pankovnicka moc, ktera ale modernizuje stat pomoci osvicenskych reforem (Marie Terezie, Josef II.)'],
+  ['Kdy zavedla Marie Terezie povinnou skolni dochazku?','V roce 1774 - zaklad gramotnosti obyvatelstva'],
+  ['Co omezil Robotni patent Marie Terezie?','Robotu na max. 3 dny v tydnu (po velkem selskem povstani)'],
+  ['Co jsou bankocetle?','Prvni papirove penize zavedene za Marie Terezie'],
+  ['Jaka prezdivka patrila Josefu II.?','Selsky cisar - byl velmi blizky prostemu lidu a sedlakum'],
+  ['Co umoznil Tolerancni patent (1781)?','Lide mohli verejne vyznávat jine viry nez katolickou (protestantstvi, pravoslavi, judaismus)'],
+  ['Co zrusil Patent o zruseni nevolnictvi (1781)?','Poddani se mohli bez souhlasu pana stehovat, zenit, studovat - ale robota trvala dal do 1848!'],
+  ['Jak Josef II. nastartoval ceske narodni obrozeni?','Zavedenim nemciny jako uredniho jazyka - Cesi se zacali vymezovat: My prece jsme Cesi!'],
+  ['Co je autroslavismus?','Idea Palackeho: Rakousko nezrusit, ale premenin na federaci, kde maji Slovane rovnopravne postaveni'],
+  ['Kdy probehly svatodusni boure a kde?','Cerven 1848 v Praze - radikalni studenti vs. cisarske vojsko generala Windischgratze'],
+  ['Co byl Kromerizsky snem?','Snem poslancu v Kromerizi (1848-49), kteri napsali moderni ustavu - Frantisek Josef I. ji odmitl'],
+  ['Jaky byl JEDINY trvaly vysledek revoluce 1848?','Definitivni zruseni poddanstvi a roboty'],
+  ['Co bylo Rakousko-uherske vyrovnani (1867)?','Rozdeleni habsburske monarchie na dve casti: Predlitavsko a Zalitavsko. Cesi zklamani.'],
+  ['Co je socialni konstrukt (priklad narod)?','Vec, kterou si lide vymysleli a ktera existuje jen diky tomu, ze v ni verime (jako penize) - narod neni dany prirodou'],
+  ['Jake jsou znaky naroda?','Jazyk, kultura, zaliby, vedomi identity - NE rasa nebo sexualni orientace'],
+  ['Kdo byl Montesquieu a co navrhovar?','Osvicensky filoszof - navrhovar delit statni moc na zakonodárnou, vykonnou a soudni'],
+  ['Jake dva druhy nerovnosti rozlisoval Rousseau?','Prirozena (telesna - vek, zdravi, sila) a mravni/politicka (bohatstvi, moc - ta je skodliva)'],
+  ['Co rikal Holbach o nabozenstvi?','Nabozenstvi stoji na nevedomosti a strachu - prvni zakonodarci ho pouzili k ovladani narodu'],
+  ['Co jsou prirozena prava dle Deklarace nezavislosti USA?','Zivot, svoboda a sledovani osobniho stesti - prava, ktera nelze vzit. Pokud je vlada porusi, lid ji muze svrhnout.'],
+  ['Co je zemsky patriotismus na Morave?','Moravane se citili obcany Moravy (zemi), ne casti ceskeho naroda - pro ne byla Viden blizsi nez Praha']
+];
+
+var fcContainer = document.getElementById('fc-container');
+for (var i = 0; i < fcData.length; i++) {
+  var wrap = document.createElement('div');
+  wrap.className = 'fc-wrap';
+  wrap.setAttribute('onclick', 'flipCard(this)');
+  wrap.innerHTML = '<div class="fc-front">' + fcData[i][0] + '<span class="fc-hint">klikni</span></div><div class="fc-back">' + fcData[i][1] + '<span class="fc-hint">klikni zpet</span></div>';
+  fcContainer.appendChild(wrap);
+}
+
+// ─── QUIZ ───
+var quizAnswers = {q1:'b', q2:'c', q3:'b', q4:'b', q5:'b', q6:'c', q7:'b', q8:'c', q9:'b', q10:'c'};
+var quizExp = {
+  q1: 'Tolerancni patent (1781) zavedl nabozenskoou toleranci. Robotni patent omezil robotu - ten vydala Marie Terezie.',
+  q2: 'Slezsko - ztratila ho Marie Terezie ve valce o rakouske dedictvi s Pruskem.',
+  q3: 'Osvicensky absolutismus = silna ruka panovnika + osvicenske reformy. MT i JII. byli osvicensti absolutiste.',
+  q4: 'Austroslavismus (Palacky): zachovat Rakousko, ale premenin ho na federaci slovanskych narodu.',
+  q5: '1848! Josef II. sice v roce 1781 zrusil nevolnictvi (osobni svobodu), ale robota trvala az do revoluce 1848.',
+  q6: 'Vyrovnani 1867 rozdelilo risi na Predlitavsko a Zalitavsko. Cesi chteli stejne postaveni jako Uhri, ale nedostali.',
+  q7: 'Montesquieu navrhovar troji delbu: zakonodarna (parlament) / vykonná (vlada) / soudni (soudy).',
+  q8: 'Svatodusni boure - cerven 1848 v Praze. Studenti + delnici staveli barikady, Windischgratz je porazil vojskem.',
+  q9: 'Narod je socialni konstrukt - jako penize, existuje jen protoze v nej verime. Nevznikl biologicky, ale historicky.',
+  q10: 'Vseobecna vzdelavaci povinnost (1774) - Marie Terezie naridila povinnou skolni dochazku. Tolerancni patent = Josef II. 1781.'
+};
+
+document.getElementById('quiz-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var score = 0;
+  var feedback = '';
+  var keys = ['q1','q2','q3','q4','q5','q6','q7','q8','q9','q10'];
+  for (var i = 0; i < keys.length; i++) {
+    var q = keys[i];
+    var el = this[q];
+    var selected = el ? el.value : '';
+    var correct = quizAnswers[q];
+    var isCorrect = selected === correct;
+    if (isCorrect) score++;
+    var icon = isCorrect ? '✅' : '❌';
+    var ans = isCorrect ? 'Spravne!' : ('Spravna odpoved: ' + correct.toUpperCase());
+    feedback += '<div class="answer-item ' + (isCorrect ? 'correct' : 'wrong') + '">' + icon + ' <strong>Otazka ' + (i+1) + '</strong>: ' + ans + '<br><small>' + quizExp[q] + '</small></div>';
+  }
+  var result = document.getElementById('quiz-result');
+  var emoji = score >= 9 ? '🏆' : score >= 7 ? '👍' : score >= 5 ? '📚' : '💪';
+  var msg = score >= 9 ? 'Vyborne!' : score >= 7 ? 'Dobre!' : score >= 5 ? 'Jeste trochu zapracuj.' : 'Opakuj a zkus znovu!';
+  document.getElementById('quiz-score').textContent = emoji + ' Score: ' + score + '/10 - ' + msg;
+  document.getElementById('quiz-feedback').innerHTML = feedback;
+  result.style.display = 'block';
+  result.scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+// ─── ACCORDION ───
+function toggleAcc(header) {
+  var body = header.nextElementSibling;
+  var isOpen = body.classList.contains('open');
+  var allBodies = document.querySelectorAll('.acc-body');
+  var allHeaders = document.querySelectorAll('.acc-header');
+  for (var i = 0; i < allBodies.length; i++) allBodies[i].classList.remove('open');
+  for (var i = 0; i < allHeaders.length; i++) allHeaders[i].classList.remove('open');
+  if (!isOpen) { body.classList.add('open'); header.classList.add('open'); }
+}
+
+// ─── TESTOVE OTAZKY ───
+function revealQ(btn) {
+  var card = btn.parentElement;
+  var isRevealed = card.classList.toggle('revealed');
+  btn.textContent = isRevealed ? 'Skryt odpoved' : 'Ukázat odpověď';
+}
+</script>
+</body>
+</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
